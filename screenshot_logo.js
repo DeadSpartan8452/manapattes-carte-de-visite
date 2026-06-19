@@ -1,5 +1,6 @@
 const puppeteer = require('puppeteer-core');
 const path = require('path');
+const fs = require('fs');
 
 (async () => {
   let browser;
@@ -19,14 +20,19 @@ const path = require('path');
     // Attendre un peu
     await new Promise(r => setTimeout(r, 500));
     
-    await page.screenshot({ path: 'logo_preview_watermark.png', fullPage: false });
-    console.log('Capture du logo sauvegardée dans logo_preview_watermark.png');
+    const capturesDir = path.join(__dirname, 'captures');
+    if (!fs.existsSync(capturesDir)){
+      fs.mkdirSync(capturesDir);
+    }
+    const screenshotPath = path.join(capturesDir, 'logo_preview_watermark.png');
+    
+    await page.screenshot({ path: screenshotPath, fullPage: false });
+    console.log(`Capture du logo sauvegardée dans ${screenshotPath}`);
     
     await page.close();
   } catch (e) {
     console.error('Erreur :', e.message);
     console.log('Tentative de lancement d\'une instance autonome de Chrome...');
-    // Si Chrome MCP n'est pas ouvert, on peut essayer d'utiliser puppeteer pour lancer chrome si possible, ou juste renvoyer l'erreur
   } finally {
     if (browser) browser.disconnect();
   }

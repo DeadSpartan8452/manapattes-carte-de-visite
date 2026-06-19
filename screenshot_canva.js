@@ -1,4 +1,6 @@
 const puppeteer = require('puppeteer-core');
+const path = require('path');
+const fs = require('fs');
 
 (async () => {
   try {
@@ -23,8 +25,14 @@ const puppeteer = require('puppeteer-core');
       // Attendre un peu pour s'assurer que l'onglet est bien affiché
       await new Promise(r => setTimeout(r, 1000));
       
-      await canvaPage.screenshot({ path: 'canva_screenshot.png' });
-      console.log('Capture d\'écran sauvegardée sous "canva_screenshot.png" !');
+      const capturesDir = path.join(__dirname, 'captures');
+      if (!fs.existsSync(capturesDir)){
+        fs.mkdirSync(capturesDir);
+      }
+      const screenshotPath = path.join(capturesDir, 'canva_screenshot.png');
+      
+      await canvaPage.screenshot({ path: screenshotPath });
+      console.log(`Capture d'écran sauvegardée sous "${screenshotPath}" !`);
     } else {
       console.log('Aucun onglet Canva.com n\'a été détecté dans votre navigateur.');
     }
